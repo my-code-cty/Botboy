@@ -10,7 +10,6 @@
   --blue:#1877f2;
   --bg:#f0f2f5;
   --card:#ffffff;
-  --gray:#65676b;
 }
 
 *{box-sizing:border-box}
@@ -33,27 +32,25 @@ header{
 }
 
 .container{
-  max-width:480px;   /* khung chuẩn điện thoại */
+  max-width:480px;
   margin:auto;
   padding:10px;
 }
 
 .card{
   background:var(--card);
-  border-radius:12px;
+  border-radius:14px;
   padding:12px;
   margin-bottom:12px;
   box-shadow:0 2px 8px rgba(0,0,0,.08);
 }
 
-h3{
-  margin:0 0 8px;
-}
+h3{margin:0 0 10px}
 
 input, textarea{
   width:100%;
   padding:10px;
-  border-radius:10px;
+  border-radius:12px;
   border:1px solid #ddd;
   font-size:15px;
   outline:none;
@@ -66,7 +63,7 @@ button{
   padding:10px;
   margin-top:8px;
   border:none;
-  border-radius:10px;
+  border-radius:12px;
   background:var(--blue);
   color:#fff;
   font-size:15px;
@@ -91,19 +88,12 @@ button{
   font-weight:bold;
 }
 
-.username{
-  font-weight:600;
-}
+.username{font-weight:600}
 
 .post-text{
   margin:8px 0;
   font-size:15px;
-}
-
-img, video{
-  width:100%;
-  border-radius:10px;
-  margin-top:8px;
+  white-space:pre-wrap;
 }
 
 .comment{
@@ -120,18 +110,8 @@ img, video{
   margin-top:8px;
 }
 
-.comment-box input{
-  flex:1;
-}
-
-.comment-box button{
-  width:auto;
-  padding:0 14px;
-}
-
-@media (min-width:600px){
-  .container{max-width:600px}
-}
+.comment-box input{flex:1}
+.comment-box button{width:auto;padding:0 14px}
 </style>
 </head>
 
@@ -151,7 +131,8 @@ img, video{
 
 <!-- POST -->
 <div class="card" id="postBox" style="display:none">
-  <textarea id="content" rows="3" placeholder="Bạn đang nghĩ gì?"
+  <textarea id="content" rows="3"
+    placeholder="Bạn đang nghĩ gì?"
     onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();addPost()}"></textarea>
   <button onclick="addPost()">Đăng</button>
 </div>
@@ -167,7 +148,10 @@ let posts = JSON.parse(localStorage.getItem('posts')) || [];
 if(user) showApp();
 
 function login(){
-  if(!username.value || !password.value) return alert('Nhập đủ thông tin');
+  if(!username.value || !password.value){
+    alert('Nhập đủ thông tin');
+    return;
+  }
   localStorage.setItem('user', username.value);
   user = username.value;
   showApp();
@@ -181,34 +165,40 @@ function showApp(){
 
 function addPost(){
   if(!content.value.trim()) return;
-  posts.unshift({user,text:content.value,comments:[]});
+  posts.unshift({
+    user,
+    text: content.value,
+    comments:[]
+  });
   content.value='';
   save();
 }
 
 function addComment(i){
-  const inp=document.getElementById('c'+i);
-  if(!inp.value.trim()) return;
-  posts[i].comments.push(inp.value);
-  inp.value='';
+  const input = document.getElementById('c'+i);
+  if(!input.value.trim()) return;
+  posts[i].comments.push(input.value);
+  input.value='';
   save();
 }
 
 function save(){
-  localStorage.setItem('posts',JSON.stringify(posts));
+  localStorage.setItem('posts', JSON.stringify(posts));
   render();
 }
 
 function render(){
+  const postsDiv = document.getElementById('posts');
   postsDiv.innerHTML='';
+
   posts.forEach((p,i)=>{
-    let html=`
+    let html = `
     <div class="card">
       <div class="post-header">
-        <div class="avatar">${p.user[0].toUpperCase()}</div>
-        <div class="username">${p.user}</div>
+        <div class="avatar">${(p.user||'U')[0].toUpperCase()}</div>
+        <div class="username">${p.user||'Ẩn danh'}</div>
       </div>
-      <div class="post-text">${p.text}</div>
+      <div class="post-text">${p.text||''}</div>
 
       <div class="comment-box">
         <input id="c${i}" placeholder="Viết bình luận"
@@ -216,11 +206,13 @@ function render(){
         <button onclick="addComment(${i})">Gửi</button>
       </div>
     `;
+
     p.comments.forEach(c=>{
-      html+=`<div class="comment">${c}</div>`;
+      html += `<div class="comment">${c}</div>`;
     });
-    html+='</div>';
-    postsDiv.innerHTML+=html;
+
+    html += `</div>`;
+    postsDiv.innerHTML += html;
   });
 }
 </script>
