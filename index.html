@@ -1,42 +1,175 @@
-<!DOCTYPE html><html lang="vi">
+<!DOCTYPE html>
+<html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mạng xã hội mini (Full)</title>
-  <style>
-    body { font-family: Arial, sans-serif; background:#f0f2f5; margin:0 }
-    header { background:#1877f2; color:#fff; padding:12px; font-size:20px }
-    .container { max-width:900px; margin:20px auto }
-    .card { background:#fff; padding:15px; border-radius:8px; margin-bottom:15px }
-    input, textarea, button { width:100%; padding:8px; margin-top:8px }
-    button { background:#1877f2; color:#fff; border:none; border-radius:6px }
-    img, video { max-width:100%; margin-top:10px; border-radius:8px }
-    .comment { margin-top:6px; padding-left:10px; border-left:3px solid #ccc }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mạng xã hội mini</title>
+
+<style>
+:root{
+  --blue:#1877f2;
+  --bg:#f0f2f5;
+  --card:#ffffff;
+  --gray:#65676b;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background:var(--bg);
+}
+
+header{
+  position:sticky;
+  top:0;
+  background:var(--blue);
+  color:#fff;
+  padding:14px;
+  font-size:18px;
+  font-weight:600;
+  text-align:center;
+}
+
+.container{
+  max-width:480px;   /* khung chuẩn điện thoại */
+  margin:auto;
+  padding:10px;
+}
+
+.card{
+  background:var(--card);
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+h3{
+  margin:0 0 8px;
+}
+
+input, textarea{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  font-size:15px;
+  outline:none;
+}
+
+textarea{resize:none}
+
+button{
+  width:100%;
+  padding:10px;
+  margin-top:8px;
+  border:none;
+  border-radius:10px;
+  background:var(--blue);
+  color:#fff;
+  font-size:15px;
+  font-weight:600;
+}
+
+.post-header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+}
+
+.avatar{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:#ccc;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+}
+
+.username{
+  font-weight:600;
+}
+
+.post-text{
+  margin:8px 0;
+  font-size:15px;
+}
+
+img, video{
+  width:100%;
+  border-radius:10px;
+  margin-top:8px;
+}
+
+.comment{
+  background:#f0f2f5;
+  padding:6px 10px;
+  border-radius:10px;
+  margin-top:6px;
+  font-size:14px;
+}
+
+.comment-box{
+  display:flex;
+  gap:6px;
+  margin-top:8px;
+}
+
+.comment-box input{
+  flex:1;
+}
+
+.comment-box button{
+  width:auto;
+  padding:0 14px;
+}
+
+@media (min-width:600px){
+  .container{max-width:600px}
+}
+</style>
 </head>
+
 <body>
-<header>Mạng xã hội mini (Demo Full 1-2-3-4)</header><div class="container">  <!-- LOGIN -->  <div class="card" id="loginBox">
-    <h3>Đăng nhập / Đăng ký</h3>
-    <input id="username" placeholder="Tên đăng nhập">
-    <input id="password" type="password" placeholder="Mật khẩu">
-    <button onclick="login()">Đăng nhập</button>
-  </div>  <!-- POST -->  <div class="card" id="postBox" style="display:none">
-    <h3>Đăng bài</h3>
-    <textarea id="content" placeholder="Bạn đang nghĩ gì?"></textarea>
-    <input type="file" id="media" accept="image/*,video/*">
-    <button onclick="addPost()">Đăng</button>
-  </div>  <div id="posts"></div>
-</div><script>
+
+<header>Mạng xã hội mini</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div class="card" id="loginBox">
+  <h3>Đăng nhập</h3>
+  <input id="username" placeholder="Tên đăng nhập">
+  <input id="password" type="password" placeholder="Mật khẩu">
+  <button onclick="login()">Vào</button>
+</div>
+
+<!-- POST -->
+<div class="card" id="postBox" style="display:none">
+  <textarea id="content" rows="3" placeholder="Bạn đang nghĩ gì?"
+    onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();addPost()}"></textarea>
+  <button onclick="addPost()">Đăng</button>
+</div>
+
+<div id="posts"></div>
+
+</div>
+
+<script>
 let user = localStorage.getItem('user');
 let posts = JSON.parse(localStorage.getItem('posts')) || [];
 
-if (user) showApp();
+if(user) showApp();
 
 function login(){
-  const u = username.value;
-  const p = password.value;
-  if(!u||!p) return alert('Nhập đủ thông tin');
-  localStorage.setItem('user', u);
+  if(!username.value || !password.value) return alert('Nhập đủ thông tin');
+  localStorage.setItem('user', username.value);
+  user = username.value;
   showApp();
 }
 
@@ -47,46 +180,50 @@ function showApp(){
 }
 
 function addPost(){
-  const text = content.value;
-  const file = media.files[0];
-  if(!text && !file) return;
-  if(file){
-    const r = new FileReader();
-    r.onload=()=>{
-      posts.unshift({user, text, file:r.result, type:file.type, comments:[]});
-      save();
-    };
-    r.readAsDataURL(file);
-  } else {
-    posts.unshift({user, text, comments:[]});
-    save();
-  }
+  if(!content.value.trim()) return;
+  posts.unshift({user,text:content.value,comments:[]});
+  content.value='';
+  save();
 }
 
 function addComment(i){
-  const c = document.getElementById('c'+i).value;
-  if(!c) return;
-  posts[i].comments.push(c);
+  const inp=document.getElementById('c'+i);
+  if(!inp.value.trim()) return;
+  posts[i].comments.push(inp.value);
+  inp.value='';
   save();
 }
 
 function save(){
-  localStorage.setItem('posts', JSON.stringify(posts));
+  localStorage.setItem('posts',JSON.stringify(posts));
   render();
 }
 
 function render(){
-  postsDiv = document.getElementById('posts');
   postsDiv.innerHTML='';
   posts.forEach((p,i)=>{
-    let html = `<div class='card'><b>${p.user}</b><p>${p.text||''}</p>`;
-    if(p.file && p.type.startsWith('image')) html+=`<img src='${p.file}'>`;
-    if(p.file && p.type.startsWith('video')) html+=`<video controls src='${p.file}'></video>`;
-    html+=`<input id='c${i}' placeholder='Bình luận'><button onclick='addComment(${i})'>Gửi</button>`;
-    p.comments.forEach(cm=> html+=`<div class='comment'>${cm}</div>`);
+    let html=`
+    <div class="card">
+      <div class="post-header">
+        <div class="avatar">${p.user[0].toUpperCase()}</div>
+        <div class="username">${p.user}</div>
+      </div>
+      <div class="post-text">${p.text}</div>
+
+      <div class="comment-box">
+        <input id="c${i}" placeholder="Viết bình luận"
+          onkeydown="if(event.key==='Enter') addComment(${i})">
+        <button onclick="addComment(${i})">Gửi</button>
+      </div>
+    `;
+    p.comments.forEach(c=>{
+      html+=`<div class="comment">${c}</div>`;
+    });
     html+='</div>';
     postsDiv.innerHTML+=html;
-  })
+  });
 }
-</script></body>
+</script>
+
+</body>
 </html>
